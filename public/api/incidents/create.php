@@ -1,6 +1,5 @@
 
 <?php
-declare(strict_types=1);
 
 /**
  * MDRRMO Emergency Reporting API
@@ -8,22 +7,10 @@ declare(strict_types=1);
  * Endpoint:
  * POST /api/incidents/create.php
  *
- * Accepts multipart/form-data:
- * emergency_type
- * description
- * persons_affected
- * latitude
- * longitude
- * gps_accuracy (optional)
- * photo (optional)
- *
  * Database: PostgreSQL + PostGIS
  */
 
-// --------------------------------------------------
-// 1. CORS AND RESPONSE HEADERS
-// --------------------------------------------------
-
+// CORS configuration
 $allowedOrigin = 'https://mdrrmo-constituents-krpx.hatchable.site';
 
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
@@ -37,6 +24,7 @@ header('Access-Control-Allow-Methods: POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Access-Control-Max-Age: 86400');
 header('Content-Type: application/json; charset=utf-8');
+
 
 // --------------------------------------------------
 // 2. JSON RESPONSE FUNCTION
