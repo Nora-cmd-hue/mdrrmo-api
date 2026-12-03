@@ -75,7 +75,7 @@ function detectUploadedImageMime(string $tmpPath, string $originalName): ?string
 
     $ext = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
     return match ($ext) {
-        'jpg', 'jpeg' => 'image/jpeg',
+        'jpg', 'jpeg', 'jfif' => 'image/jpeg',
         'png' => 'image/png',
         'webp' => 'image/webp',
         'gif' => 'image/gif',
@@ -98,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 try {
     // db_connection.php is in the repository's src directory.
-    $dbConnectionPath = _DIR_ . '/../../../src/db_connection.php';
+    $dbConnectionPath = __DIR__ . '/../../../src/db_connection.php';
     if (!is_file($dbConnectionPath)) {
         throw new RuntimeException(
             'Database connection file not found at: ' . $dbConnectionPath
@@ -196,7 +196,7 @@ try {
             ]);
         }
 
-        $accuracy = (float)$accuracyRaw;
+        $accuracy = (string)(float)$accuracyRaw;
     }
 
     /*
@@ -288,16 +288,23 @@ try {
 
     $stmt = $pdo->prepare($sql);
 
-    $stmt->execute([
-        ':emergency_type' => $emergencyType,
-        ':latitude' => $latitude,
-        ':longitude' => $longitude,
-        ':gps_accuracy' => $accuracy,
-        ':geom_longitude' => $longitude,
-        ':geom_latitude' => $latitude,
-        ':description' => $description,
-        ':persons_affected' => $personsAffected
-    ]);
+    $latStr = (string)$latitude;
+    $lonStr = (string)$longitude;
+
+    $stmt->bindValue(':emergency_type', $emergencyType, PDO::PARAM_STR);
+    $stmt->bindValue(':latitude', $latStr, PDO::PARAM_STR);
+    $stmt->bindValue(':longitude', $lonStr, PDO::PARAM_STR);
+    $stmt->bindValue(
+        ':gps_accuracy',
+        $accuracy,
+        $accuracy === null ? PDO::PARAM_NULL : PDO::PARAM_STR
+    );
+    $stmt->bindValue(':geom_longitude', $lonStr, PDO::PARAM_STR);
+    $stmt->bindValue(':geom_latitude', $latStr, PDO::PARAM_STR);
+    $stmt->bindValue(':description', $description, PDO::PARAM_STR);
+    $stmt->bindValue(':persons_affected', $personsAffected, PDO::PARAM_INT);
+
+    $stmt->execute();
 
     $incident = $stmt->fetch(PDO::FETCH_ASSOC);
 
