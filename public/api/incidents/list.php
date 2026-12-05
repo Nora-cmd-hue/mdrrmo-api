@@ -222,4 +222,4 @@ try {
        'success' => false,
        'message' => 'Unable to retrieve incident reports. Check the Render server logs.'
    ]);
-}
+}\
